@@ -6,6 +6,7 @@
 - [System Requirements](#system-requirements)
 - [Installation Guide](#installation-guide)
 - [Demo](#demo)
+- [Erratum and Clarification](#erratum-and-clarification)
 - [License](./LICENSE)
 
 
@@ -282,3 +283,12 @@ Parameters:
 - data: The dataset on which the evaluation is performed. The options include: `["news"]`
 - eval_model: The evaluation model used to measure human contribution. The options include: `["llama3_8b"]`
 - scenario: The scenario used for generating responses. The options include: `[1, 2, 3, 4]`
+
+## Erratum and Clarification
+
+During a post-publication review of our code and experimental records, we identified an error in the description of the poetry dataset and examined repeated outlier values in three figures.
+
+- **Appendix A.1.1 (correction).** For the poetry sample in Table 1, the [preprocessing code](https://github.com/xyq7/Human-Contribution-Measurement/blob/360c7076b817ca7e3c10d91ae13f7a02cf34cacb/data_code/process_poem.py#L16-L23) retained poems with **100–500 words instead of 150–250 words**. Applying this filter and sampling 2,000 poems with `random_state=1` reproduced the mean and standard deviation reported in Table 1 (208.18 ± 94.08 words).
+- **Figures 2, 9, and 10 (clarification).** We found that some outliers appeared repeatedly at the same height. We noted that the [generation script](https://github.com/xyq7/Human-Contribution-Measurement/blob/360c7076b817ca7e3c10d91ae13f7a02cf34cacb/script/generate.sh) did not assign a different random seed to each run. When the inputs and sampling order are the same, reusing the [default vLLM seed](https://github.com/vllm-project/vllm/blob/v0.4.2/vllm/entrypoints/llm.py#L87) can produce identical outputs even at a temperature of 0.7. Reusing the same seed caused the repeated values in these figures.
+
+We apologize for the error and any confusion it may have caused.
