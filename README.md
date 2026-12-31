@@ -6,6 +6,7 @@
 - [System Requirements](#system-requirements)
 - [Installation Guide](#installation-guide)
 - [Demo](#demo)
+- [Source Data](#source-data)
 - [Erratum and Clarification](#erratum-and-clarification)
 - [License](./LICENSE)
 
@@ -284,11 +285,33 @@ Parameters:
 - eval_model: The evaluation model used to measure human contribution. The options include: `["llama3_8b"]`
 - scenario: The scenario used for generating responses. The options include: `[1, 2, 3, 4]`
 
+## Source Data
+
+The [source data for Figure 2](./source_data/Figure2.csv) are available in the [`source_data`](./source_data/) directory. The file contains 262,959 measurement records across two language models and four content domains.
+
+| Column | Description |
+|---|---|
+| `model` | Language model |
+| `domain` | Content domain |
+| `mode` | Generation mode |
+| `run` | Run index (1–5) |
+| `id` | Sample identifier |
+| `nll1` | Average negative log-likelihood of the output without human input |
+| `nll2` | Average negative log-likelihood of the output conditioned on human input |
+| `human_percent3` | Measured human contribution |
+
+The human contribution score can be reproduced using the following formula:
+
+$$
+\mathrm{HC}(x,y)=1-\frac{\mathrm{NLL}(y\mid x)}{\mathrm{NLL}(y)}
+$$
+
 ## Erratum and Clarification
 
-During a post-publication review of our code and experimental records, we identified an error in the description of the poetry dataset and examined repeated outlier values in three figures.
+During a post-publication review of our code and original experimental records, we identified an error in the description of the poetry dataset and examined repeated measurement values across experimental runs.
 
-- **Appendix A.1.1 (correction).** For the poetry sample in Table 1, the [preprocessing code](https://github.com/xyq7/Human-Contribution-Measurement/blob/360c7076b817ca7e3c10d91ae13f7a02cf34cacb/data_code/process_poem.py#L16-L23) retained poems with **100–500 words instead of 150–250 words**. Applying this filter and sampling 2,000 poems with `random_state=1` reproduced the mean and standard deviation reported in Table 1 (208.18 ± 94.08 words).
-- **Figures 2, 9, and 10 (clarification).** We found that some outliers appeared repeatedly at the same height. We noted that the [generation script](https://github.com/xyq7/Human-Contribution-Measurement/blob/360c7076b817ca7e3c10d91ae13f7a02cf34cacb/script/generate.sh) did not assign a different random seed to each run. When the inputs and sampling order are the same, reusing the [default vLLM seed](https://github.com/vllm-project/vllm/blob/v0.4.2/vllm/entrypoints/llm.py#L87) can produce identical outputs even at a temperature of 0.7. Reusing the same seed caused the repeated values in these figures.
+- **Appendix A.1.1 (correction).** For the poetry sample in Table 1, the [preprocessing code](./data_code/process_poem.py) retained poems with **100–500 words instead of 150–250 words**. Applying this filter and sampling 2,000 poems with `random_state=1` reproduced the mean and standard deviation reported in Table 1 (208.18 ± 94.08 words).
+
+- **Figures 2, 9, and 10 (clarification).** We observed repeated outlier values in these figures. Upon reviewing the original experimental records for Figure 2, we confirmed that some runs yielded identical measurement scores. In particular, the scores for Llama-3 were identical across all five runs. The [generation script](./script/generate.sh) did not explicitly assign different random seeds to individual runs. With identical inputs and sampling order, reusing the [default vLLM seed](https://github.com/vllm-project/vllm/blob/v0.4.2/vllm/entrypoints/llm.py#L87) can produce identical outputs even at a temperature of 0.7. This limited the diversity of the repeated generations. The [source data for Figure 2](./source_data/Figure2.csv) preserve the original measurement records, including repeated values.
 
 We apologize for the error and any confusion it may have caused.
